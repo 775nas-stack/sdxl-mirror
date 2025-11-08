@@ -1,7 +1,9 @@
 name: Fetch SDXL Base
-
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   download:
@@ -14,11 +16,11 @@ jobs:
           aria2c -x 16 -s 16 -k 1M -o sd_xl_base_1.0.safetensors \
             https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors
           7z a -v2000m -mx=0 sdxl.7z sd_xl_base_1.0.safetensors
-      - name: Create release
-        uses: softprops/action-gh-release@v1
+
+      - name: Create release and upload assets
+        uses: ncipollo/release-action@v1
         with:
-          tag_name: sdxl-base
+          tag: sdxl-base
           name: SDXL Base
-          files: sdxl.7z.*
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          artifacts: "sdxl.7z.*"
+          allowUpdates: true
