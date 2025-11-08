@@ -1,0 +1,24 @@
+name: Fetch SDXL Base
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download model
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2 p7zip-full
+          aria2c -x 16 -s 16 -k 1M -o sd_xl_base_1.0.safetensors \
+            https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors
+          7z a -v2000m -mx=0 sdxl.7z sd_xl_base_1.0.safetensors
+      - name: Create release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: sdxl-base
+          name: SDXL Base
+          files: sdxl.7z.*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
